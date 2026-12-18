@@ -43,7 +43,7 @@ function Brand({ subtitle = true }) {
       <img src="brand/mark.svg" alt="" width="32" height="32" className="size-8 shrink-0" />
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-base font-semibold tracking-[-0.01em]">台灣電力</span>
-        {subtitle && <span className="block truncate text-xs font-medium text-muted-foreground">即時供電看板</span>}
+        {subtitle && <span className="block truncate text-sm font-medium text-muted-foreground">即時供電看板</span>}
       </span>
       <span className="sr-only">，回到頁首</span>
     </a>
@@ -145,7 +145,7 @@ export function SiteHeader(props) {
             ))}
           </ul>
         </nav>
-        <p className="mt-6 px-2 text-xs font-medium text-muted-foreground">資料來源</p>
+        <p className="mt-6 px-2 text-sm font-medium text-muted-foreground">資料來源</p>
         <ul className="mt-2 space-y-1">
           {SOURCES.map(([label, href]) => (
             <li key={href}>

@@ -119,7 +119,7 @@ export function AboutSection() {
                 <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
                 <span className="sr-only">（另開新視窗）</span>
               </a>
-              <span className="shrink-0 text-xs text-muted-foreground">{cadence}</span>
+              <span className="shrink-0 text-sm text-muted-foreground">{cadence}</span>
             </li>
           ))}
         </ul>

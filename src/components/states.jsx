@@ -8,7 +8,15 @@ import { Card } from './ui/card.jsx';
 export function LoadingState() {
   return (
     <div className="grid gap-3 lg:grid-cols-[458px_minmax(0,1fr)]" aria-busy="true" aria-label="正在驗證台電資料">
-      <div className="h-[1100px] animate-pulse rounded-panel bg-panel" />
+      <div className="h-[1100px] rounded-panel bg-panel px-5 pt-8">
+        <p className="text-base font-medium">台灣現在的電夠不夠？</p>
+        <p className="mt-3 flex items-center gap-2 text-base text-muted-foreground">
+          <RefreshCw className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          正在確認台電資料…
+        </p>
+        <div className="mt-6 h-40 animate-pulse rounded-panel bg-card" />
+        <div className="mt-3 h-28 animate-pulse rounded-panel bg-card" />
+      </div>
       <div className="hidden h-[calc(100vh-24px)] animate-pulse rounded-panel bg-card lg:block" />
       <p className="sr-only">正在驗證台電資料時間與來源…</p>
     </div>
