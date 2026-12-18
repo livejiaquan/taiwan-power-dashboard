@@ -10,10 +10,10 @@ export function SiteFooter() {
         </div>
         <div>
           <p className="font-bold text-foreground">資料來源</p>
-          <ul className="mt-2 space-y-2">
-            <li><a className="hover:text-foreground hover:underline" href="https://data.gov.tw/dataset/162595" target="_blank" rel="noreferrer">台灣電力公司今日電力資訊</a></li>
-            <li><a className="hover:text-foreground hover:underline" href="https://data.gov.tw/dataset/8931" target="_blank" rel="noreferrer">台灣電力公司各機組發電量即時資訊</a></li>
-            <li><a className="hover:text-foreground hover:underline" href="https://data.gov.tw/license" target="_blank" rel="noreferrer">依政府資料開放授權條款第 1 版使用</a></li>
+          <ul className="mt-1">
+            <li><a className="flex min-h-11 items-center hover:text-foreground hover:underline md:min-h-0 md:py-1" href="https://data.gov.tw/dataset/162595" target="_blank" rel="noreferrer">台灣電力公司今日電力資訊</a></li>
+            <li><a className="flex min-h-11 items-center hover:text-foreground hover:underline md:min-h-0 md:py-1" href="https://data.gov.tw/dataset/8931" target="_blank" rel="noreferrer">台灣電力公司各機組發電量即時資訊</a></li>
+            <li><a className="flex min-h-11 items-center hover:text-foreground hover:underline md:min-h-0 md:py-1" href="https://data.gov.tw/license" target="_blank" rel="noreferrer">依政府資料開放授權條款第 1 版使用</a></li>
           </ul>
         </div>
         <div>

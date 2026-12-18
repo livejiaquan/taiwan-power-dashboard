@@ -80,7 +80,7 @@ function MixList({ model }) {
                 <span className="truncate">{SHORT_LABEL[category.key] || category.labelZh}</span>
               </span>
               <span className="flex min-w-0 items-center gap-2">
-                <span className="h-4 shrink-0 rounded-[3px]" style={{ width: `${Math.max(1, (category.netGenerationMw / max) * 60)}%`, background: fuelColor(category) }} aria-hidden="true" />
+                <span className="h-4 min-w-px shrink rounded-[3px]" style={{ width: `${Math.max(1, (category.netGenerationMw / max) * 60)}%`, background: fuelColor(category) }} aria-hidden="true" />
                 <span className="num whitespace-nowrap text-muted-foreground">{powerValue(category.netGenerationMw)} · {formatPercent(share, 1)}</span>
               </span>
             </li>

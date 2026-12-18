@@ -313,22 +313,22 @@ export function TodayCurveCard({ curves, model, theme, now = new Date() }) {
       <dl className="mb-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
         <div className="border-l-2 border-border pl-4">
           <dt className="text-sm text-muted-foreground">最新總負載 · {last.time}</dt>
-          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(last.loadMw)} <span className="text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
+          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(last.loadMw)} <span className="whitespace-nowrap text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
         </div>
         <div className="border-l-2 border-border pl-4">
           <dt className="text-sm text-muted-foreground">今日目前最高 · {peakPoint.time}</dt>
-          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(peakPoint.loadMw)} <span className="text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
+          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(peakPoint.loadMw)} <span className="whitespace-nowrap text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
         </div>
         <div className="border-l-2 border-border pl-4">
           <dt className="text-sm text-muted-foreground">較昨日同時段</dt>
           <dd className="num mt-2 text-2xl font-bold tracking-tight">
             {yesterdaySameTime ? `${last.loadMw >= yesterdaySameTime.loadMw ? '+' : '−'}${fmt(Math.abs(last.loadMw - yesterdaySameTime.loadMw))}` : '--'}
-            {yesterdaySameTime && <span className="text-sm font-semibold text-muted-foreground"> {unitLabel}</span>}
+            {yesterdaySameTime && <span className="whitespace-nowrap text-sm font-semibold text-muted-foreground"> {unitLabel}</span>}
           </dd>
         </div>
         <div className="border-l-2 border-border pl-4">
           <dt className="text-sm text-muted-foreground">預估尖峰 · {model?.supply?.forecastPeakHourRange || '--'}</dt>
-          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(model?.metrics?.forecastPeakDemandMw)} <span className="text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
+          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(model?.metrics?.forecastPeakDemandMw)} <span className="whitespace-nowrap text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
         </div>
       </dl>
 

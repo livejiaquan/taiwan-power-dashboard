@@ -97,7 +97,7 @@ export function LampLegend({ level, snapshot, rate, className }) {
         </ol>
       </div>
       <ThresholdRuler rate={rate} muted={snapshot} />
-      <p className="text-xs text-muted-foreground">紅、黑燈改看備轉容量：90／50 萬瓩以下</p>
+      <p className="mt-3 text-xs text-muted-foreground">紅、黑燈改看備轉容量：90／50 萬瓩以下</p>
     </div>
   );
 }

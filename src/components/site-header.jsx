@@ -61,7 +61,7 @@ function UnitToggle({ className }) {
           aria-pressed={unit === value}
           onClick={() => setUnit(value)}
           className={cn(
-            'h-9 flex-1 whitespace-nowrap rounded-full px-2 text-sm font-medium transition pointer-coarse:h-11 lg:px-3',
+            'h-9 min-w-11 flex-1 whitespace-nowrap rounded-full px-2 text-sm font-medium transition pointer-coarse:h-11 lg:px-3',
             unit === value ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
           )}
         >
