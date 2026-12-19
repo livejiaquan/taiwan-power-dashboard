@@ -49,7 +49,7 @@ const HOUR_MS = 60 * 60 * 1000;
 
 // "到目前" ends the axis a little after the latest point (on the 3-hour grid),
 // so a morning view is not mostly empty; "全天" keeps the whole 24 hours.
-function axisEnd(start, lastMs, range) {
+export function axisEnd(start, lastMs, range) {
   if (range === 'day') return start + DAY_MS;
   const hours = Math.ceil((lastMs - start + 90 * 60000) / (3 * HOUR_MS)) * 3;
   return start + Math.min(24, Math.max(6, hours)) * HOUR_MS;
@@ -314,12 +314,6 @@ export function TodayCurveCard({ curves, model, theme, now = new Date() }) {
               </span>
             </label>
           )}
-          <Segmented
-            label="時間範圍"
-            value={range}
-            onChange={setRange}
-            options={[{ value: 'now', label: '到目前' }, { value: 'day', label: '全天' }]}
-          />
         </div>
       )}
       table={{ columns, rows }}
@@ -351,6 +345,20 @@ export function TodayCurveCard({ curves, model, theme, now = new Date() }) {
           曲線最後一筆是 {formatAge(ageMinutes)}，不代表目前用電。
         </p>
       )}
+
+      <div className="mb-3 flex flex-col items-start gap-2">
+        <Segmented
+          label="時間範圍"
+          value={range}
+          onChange={setRange}
+          options={[{ value: 'now', label: '今早至現在' }, { value: 'day', label: '全天' }]}
+        />
+        {range === 'now' && (
+          <p className="text-sm text-muted-foreground">
+            顯示到 {clock(axisEnd(dayStart(today.date), new Date(last.at).getTime(), range))}；切換「全天」可看預估尖峰時段。
+          </p>
+        )}
+      </div>
 
       <div className={cn('h-[320px] sm:h-[400px]', stale && 'opacity-70 grayscale')}>
         <DeferredChart

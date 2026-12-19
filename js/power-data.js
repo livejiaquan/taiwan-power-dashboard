@@ -777,7 +777,7 @@ export function getReserveGuide(ratePercent, reserveCapacityMw = null, officialI
   const direction = distanceFromStableLinePercent !== null && distanceFromStableLinePercent >= 0 ? '高於' : '低於';
   const usesCapacityThreshold = health.indicator === 'R' || health.indicator === 'B';
   const summary = usesCapacityThreshold && Number.isFinite(reserveCapacityMw)
-    ? `備轉容量 ${round(reserveCapacityMw, 0)} MW，台電燈號為 ${health.indicator}`
+    ? `備轉容量 ${round(reserveCapacityMw, 0)} MW，台電燈號為${health.indicator === 'B' ? '黑燈' : '紅燈'}`
     : distanceFromStableLinePercent === null
       ? '目前無法確認備轉狀態'
       : distanceFromStableLinePercent === 0

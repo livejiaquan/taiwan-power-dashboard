@@ -138,7 +138,7 @@ export function FuelBreakdown({ model, theme }) {
       }}
       meta={`機組資料時間 ${model.generation?.updatedAt?.replace('T', ' ').slice(0, 16) || '--'}`}
     >
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div className="relative h-[260px] self-center sm:h-[300px]">
           <DeferredChart
             placeholderClassName="mx-auto aspect-square rounded-full"
@@ -159,10 +159,19 @@ export function FuelBreakdown({ model, theme }) {
 
         <div className="min-w-0">
           {/* Phones get stacked rows (nothing scrolls sideways); the table starts at sm. */}
+          <p className="mb-2 text-sm text-muted-foreground sm:hidden">
+            {view === 'share' ? '條長為占正輸出合計的比例' : '條長為輸出占裝置容量的比例（使用率）'}
+          </p>
           <ul className="divide-y divide-border sm:hidden" aria-label="燃料別發電明細">
             {ordered.map((category) => {
               const negative = category.netGenerationMw < 0;
-              const share = negative ? 0 : Math.min(100, Math.max(0, category.sharePercent));
+              const factor = capacityFactor(category);
+              const showFactor = view === 'factor';
+              const bar = showFactor ? Math.min(100, factor ?? 0) : negative ? 0 : Math.min(100, Math.max(0, category.sharePercent));
+              const right = showFactor
+                ? (factor === null ? '' : `使用率 ${formatPercent(factor, 0)}`)
+                : negative ? '—' : formatPercent(category.sharePercent);
+              const hasCapacity = Number.isFinite(category.capacityMw);
               return (
                 <li key={category.key} className="py-3 first:pt-0">
                   <div className="flex items-baseline justify-between gap-3">
@@ -173,11 +182,11 @@ export function FuelBreakdown({ model, theme }) {
                     <span className={cn('num shrink-0 font-bold', negative && 'text-muted-foreground')}>{power(category.netGenerationMw)}</span>
                   </div>
                   <div className="mt-1 flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
-                    <span className="num min-w-0">裝置 {power(category.capacityMw)} · 運轉 {category.activeUnitCount}/{category.unitCount}</span>
-                    <span className="num shrink-0">{negative ? '—' : formatPercent(category.sharePercent)}</span>
+                    <span className="num min-w-0">{hasCapacity ? `裝置 ${power(category.capacityMw)} · ` : ''}運轉 {category.activeUnitCount}/{category.unitCount}</span>
+                    <span className="num shrink-0">{right}</span>
                   </div>
                   <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
-                    <span className="block h-full rounded-full" style={{ width: `${share}%`, background: fuelColor(category) }} />
+                    <span className="block h-full rounded-full" style={{ width: `${bar}%`, background: fuelColor(category) }} />
                   </span>
                 </li>
               );
@@ -213,7 +222,7 @@ export function FuelBreakdown({ model, theme }) {
                     <td className="num px-2 py-4 text-right">
                       {negative ? '—' : formatPercent(category.sharePercent)}
                     </td>
-                    <td className="num px-2 py-4 text-right text-muted-foreground">{power(category.capacityMw)}</td>
+                    <td className="num px-2 py-4 text-right text-muted-foreground">{Number.isFinite(category.capacityMw) ? power(category.capacityMw) : '—'}</td>
                     <td className="num py-4 pl-3 text-right text-muted-foreground">
                       {category.activeUnitCount}/{category.unitCount}
                     </td>

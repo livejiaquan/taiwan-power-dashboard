@@ -70,7 +70,7 @@ function MixList({ model }) {
         <h2 className="card-title">電從哪裡來</h2>
         <p className="num text-sm text-muted-foreground">合計 {power(total)}</p>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">目前淨發電（{unitLabel}）與占比</p>
+      <p className="mt-1 text-sm text-muted-foreground">目前淨發電（{unitLabel}）與占比；條長相對於最大的一項</p>
       <ul className="mt-3 space-y-2">
         {categories.map((category) => {
           const share = total > 0 ? (category.netGenerationMw / total) * 100 : 0;
@@ -139,7 +139,7 @@ export function StatusHero({ model, freshness, trust, timeLabel }) {
         </div>
       </Card>
 
-      <LampLegend level={level} snapshot={snapshot} rate={metrics.forecastReserveRatePercent} />
+      <LampLegend level={level} snapshot={snapshot} rate={metrics.forecastReserveRatePercent} reserveMw={metrics.forecastReserveCapacityMw} />
 
       <Card>
         <h2 className="card-title">{timeLabel === '目前' ? '此刻的電網' : '最後更新時的電網'}</h2>

@@ -42,7 +42,7 @@ function Brand({ subtitle = true }) {
   return (
     <a href="#top" className="flex min-h-11 min-w-11 shrink-0 items-center gap-[10px]">
       <img src="brand/mark.svg" alt="" width="32" height="32" className="size-8 shrink-0" />
-      <span className="min-w-0 leading-tight max-[399px]:sr-only">
+      <span className="min-w-0 leading-tight max-[379px]:sr-only">
         <span className="block truncate text-base font-semibold tracking-[-0.01em]">台灣電力</span>
         {subtitle && <span className="block truncate text-sm font-medium text-muted-foreground">即時供電看板</span>}
       </span>

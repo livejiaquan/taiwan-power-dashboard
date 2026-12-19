@@ -29,10 +29,10 @@ export function ChartCard({
   return (
     <section
       id={id}
-      className={cn('scroll-mt-20 rounded-panel border border-border bg-card px-4 py-4 sm:px-5', className)}
+      className={cn('min-w-0 scroll-mt-20 rounded-panel border border-border bg-card px-4 py-4 sm:px-5', className)}
       aria-labelledby={headingId}
     >
-      <TabsPrimitive.Root value={view} onValueChange={setView} className={cn('flex h-full flex-col', bodyClassName)}>
+      <TabsPrimitive.Root value={view} onValueChange={setView} className={cn('flex h-full min-w-0 flex-col', bodyClassName)}>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="max-w-2xl">
             <h2 id={headingId} className="card-title">{title}</h2>
@@ -65,11 +65,11 @@ export function ChartCard({
           </div>
         </div>
 
-        <TabsPrimitive.Content value="chart" forceMount hidden={view !== 'chart'} className="mt-4 flex min-h-0 flex-1 flex-col outline-none">
+        <TabsPrimitive.Content value="chart" forceMount hidden={view !== 'chart'} className="mt-4 flex min-h-0 min-w-0 flex-1 flex-col outline-none">
           {children}
         </TabsPrimitive.Content>
         {table && (
-          <TabsPrimitive.Content value="table" className="mt-4 outline-none">
+          <TabsPrimitive.Content value="table" className="mt-4 min-w-0 outline-none">
             <DataTable caption={title} {...table} />
           </TabsPrimitive.Content>
         )}
@@ -86,7 +86,7 @@ export function ChartCard({
 
 export function DataTable({ caption, columns, rows, maxHeight = 420 }) {
   return (
-    <div className="-mx-4 overflow-auto sm:mx-0" style={{ maxHeight }} role="region" aria-label={`${caption}（可捲動表格）`} tabIndex={0}>
+    <div className="max-w-full overflow-auto" style={{ maxHeight }} role="region" aria-label={`${caption}（可捲動表格）`} tabIndex={0}>
       <table className="w-full min-w-[480px] text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 bg-card">
@@ -98,8 +98,8 @@ export function DataTable({ caption, columns, rows, maxHeight = 420 }) {
                 className={cn(
                   'whitespace-nowrap px-3 py-3 font-semibold',
                   column.numeric ? 'text-right' : 'text-left',
-                  index === 0 && 'pl-4 sm:pl-0',
-                  index === columns.length - 1 && 'pr-4 sm:pr-0'
+                  index === 0 && 'pl-0',
+                  index === columns.length - 1 && 'pr-0'
                 )}
               >
                 {column.label}
@@ -119,8 +119,8 @@ export function DataTable({ caption, columns, rows, maxHeight = 420 }) {
                     className={cn(
                       'whitespace-nowrap px-3 py-3',
                       column.numeric ? 'num text-right' : 'text-left',
-                      index === 0 && 'pl-4 font-semibold sm:pl-0',
-                      index === columns.length - 1 && 'pr-4 sm:pr-0'
+                      index === 0 && 'pl-0 font-semibold',
+                      index === columns.length - 1 && 'pr-0'
                     )}
                   >
                     {row[column.key]}

@@ -62,7 +62,7 @@ function Dashboard() {
               <div className="min-w-0 lg:rounded-panel lg:border lg:border-border lg:bg-panel lg:p-3">
                 <StatusHero model={model} freshness={freshness} trust={trust} timeLabel={timeLabel} />
               </div>
-              <div className="relative lg:sticky lg:top-3 lg:h-[calc(100vh-24px)]">
+              <div className="relative min-w-0 lg:sticky lg:top-3 lg:h-[calc(100vh-24px)]">
                 <Suspense fallback={<div className="h-[420px] rounded-panel border border-border bg-card lg:h-full" />}>
                   {restModel ? (
                     <ReserveTrendCard
