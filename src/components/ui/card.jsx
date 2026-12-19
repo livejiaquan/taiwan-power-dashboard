@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils.js';
 export function Card({ className, ...props }) {
   return (
     <section
-      className={cn('rounded-panel bg-card text-card-foreground ring-1 ring-border', className)}
+      className={cn('rounded-panel border border-border bg-card text-card-foreground', className)}
       {...props}
     />
   );
@@ -14,7 +14,7 @@ export function CardHeader({ className, ...props }) {
 }
 
 export function CardTitle({ className, as: Tag = 'h2', ...props }) {
-  return <Tag className={cn('text-base font-medium text-foreground', className)} {...props} />;
+  return <Tag className={cn('card-title text-foreground', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }) {

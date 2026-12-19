@@ -2,6 +2,7 @@ import { BarChart3, BookOpen, Cpu, ExternalLink, Gauge, LineChart, Moon, Pause, 
 import { useEffect, useState } from 'react';
 
 import { useUnit } from '../lib/units.jsx';
+import { Segmented } from './ui/segmented.jsx';
 import { cn } from '../lib/utils.js';
 
 const NAV = [
@@ -39,11 +40,11 @@ function IconButton({ label, onClick, disabled, pressed, children }) {
 // the author's dashboards, only the icon and accent change.
 function Brand({ subtitle = true }) {
   return (
-    <a href="#top" className="flex min-h-11 shrink-0 items-center gap-[10px]">
+    <a href="#top" className="flex min-h-11 min-w-11 shrink-0 items-center gap-[10px]">
       <img src="brand/mark.svg" alt="" width="32" height="32" className="size-8 shrink-0" />
-      <span className="min-w-0 leading-tight">
+      <span className="min-w-0 leading-tight max-[379px]:sr-only">
         <span className="block truncate text-base font-semibold tracking-[-0.01em]">台灣電力</span>
-        {subtitle && <span className="block truncate text-xs font-medium text-muted-foreground">即時供電看板</span>}
+        {subtitle && <span className="block truncate text-sm font-medium text-muted-foreground">即時供電看板</span>}
       </span>
       <span className="sr-only">，回到頁首</span>
     </a>
@@ -53,22 +54,13 @@ function Brand({ subtitle = true }) {
 function UnitToggle({ className }) {
   const { unit, setUnit } = useUnit();
   return (
-    <div className={cn('inline-flex rounded-full border border-border bg-panel p-1', className)} role="group" aria-label="功率單位">
-      {[['wan', '萬瓩'], ['mw', 'MW']].map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={unit === value}
-          onClick={() => setUnit(value)}
-          className={cn(
-            'h-9 flex-1 whitespace-nowrap rounded-full px-2 text-sm font-medium transition pointer-coarse:h-11 lg:px-3',
-            unit === value ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label="功率單位"
+      value={unit}
+      onChange={setUnit}
+      options={[{ value: 'wan', label: '萬瓩' }, { value: 'mw', label: 'MW' }]}
+      className={className}
+    />
   );
 }
 
@@ -145,7 +137,7 @@ export function SiteHeader(props) {
             ))}
           </ul>
         </nav>
-        <p className="mt-6 px-2 text-xs font-medium text-muted-foreground">資料來源</p>
+        <p className="mt-6 px-2 text-sm font-medium text-muted-foreground">資料來源</p>
         <ul className="mt-2 space-y-1">
           {SOURCES.map(([label, href]) => (
             <li key={href}>
@@ -158,7 +150,7 @@ export function SiteHeader(props) {
           ))}
         </ul>
         <div className="mt-auto space-y-2">
-          <UnitToggle className="flex w-full" />
+          <UnitToggle className="w-full" />
           <div className="flex items-center justify-between">
             <Controls {...props} />
           </div>
@@ -166,9 +158,9 @@ export function SiteHeader(props) {
       </aside>
 
       <header className="sticky top-0 z-40 border-b border-border bg-sidebar lg:hidden">
-        <div className="flex h-14 items-center gap-1 px-3">
+        <div className="flex h-14 min-w-0 items-center gap-1 px-3">
           <Brand subtitle={false} />
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1">
             <UnitToggle />
             <Controls {...props} />
           </div>

@@ -203,7 +203,7 @@ export function describeDataTime(freshness) {
     tierLabel: tier.label,
     tone: tier.tone,
     label: `資料時間 ${clock} · ${formatDataAge(freshness.ageMinutes)}`,
-    note: tier.note ? tier.note(formatClockTime(at)) : null,
+    note: tier.note ? tier.note(formatClockTime(at), formatDataAge(freshness.ageMinutes)) : null,
     showOfficialLink: Boolean(tier.note)
   };
 }
@@ -214,7 +214,7 @@ const DATA_TIME_TIERS = {
   live: { label: '即時', tone: 'live' },
   delayed: { label: '稍舊', tone: 'amber' },
   stale: { label: '過舊', tone: 'amber', note: (clock) => `GitHub 排程延遲，最後成功更新 ${clock}。${UPDATE_CADENCE}` },
-  expired: { label: '超過 24 小時', tone: 'amber', note: () => `這是 24 小時前的資料。${UPDATE_CADENCE}` }
+  expired: { label: '超過 24 小時', tone: 'amber', note: (clock, age) => `這是 ${age}的資料。${UPDATE_CADENCE}` }
 };
 
 function formatShortDateTime(date) {

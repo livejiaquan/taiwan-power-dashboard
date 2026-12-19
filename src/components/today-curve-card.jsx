@@ -7,6 +7,7 @@ import { chartTokens, FONT_FAMILY, tooltipStyle } from '../lib/chart-theme.js';
 import { fuelColorByKey, fuelLabel, fuelStyle } from '../lib/fuel.js';
 import { useUnit } from '../lib/units.jsx';
 import { cn } from '../lib/utils.js';
+import { Stat } from './stat.jsx';
 import { ChartCard } from './chart-card.jsx';
 import { DeferredChart } from './deferred-chart.jsx';
 import { Segmented } from './ui/segmented.jsx';
@@ -44,7 +45,17 @@ function clock(ms) {
   return new Date(ms).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
-function buildOption({ curves, model, mode, showYesterday, unit, unitLabel }) {
+const HOUR_MS = 60 * 60 * 1000;
+
+// "到目前" ends the axis a little after the latest point (on the 3-hour grid),
+// so a morning view is not mostly empty; "全天" keeps the whole 24 hours.
+export function axisEnd(start, lastMs, range) {
+  if (range === 'day') return start + DAY_MS;
+  const hours = Math.ceil((lastMs - start + 90 * 60000) / (3 * HOUR_MS)) * 3;
+  return start + Math.min(24, Math.max(6, hours)) * HOUR_MS;
+}
+
+function buildOption({ curves, model, mode, showYesterday, range, unit, unitLabel }) {
   const tokens = chartTokens();
   const today = curves.today;
   const start = dayStart(today.date);
@@ -54,6 +65,8 @@ function buildOption({ curves, model, mode, showYesterday, unit, unitLabel }) {
   };
   const last = today.points.at(-1);
   const lastMs = new Date(last.at).getTime();
+  const end = axisEnd(start, lastMs, range);
+  const hasNegative = mode === 'fuel' && today.points.some((point) => point.fuels['storage-load'] < 0);
   const band = peakBand(today.date, model?.supply?.forecastPeakHourRange);
   const series = [];
 
@@ -133,7 +146,7 @@ function buildOption({ curves, model, mode, showYesterday, unit, unitLabel }) {
       silent: true,
       data: [
         // Hours after the latest point have no actual data yet.
-        [{ xAxis: lastMs, itemStyle: { color: tokens.grid, opacity: 0.55 } }, { xAxis: start + DAY_MS }],
+        [{ xAxis: lastMs, itemStyle: { color: tokens.grid, opacity: 0.55 } }, { xAxis: end }],
         ...(band ? [[
           { xAxis: band[0], itemStyle: { color: '#f59e0b', opacity: 0.08 }, label: { show: true, formatter: '預估尖峰時段', position: 'insideTop', color: tokens.muted, fontSize: 12, fontFamily: FONT_FAMILY } },
           { xAxis: band[1] }
@@ -158,7 +171,7 @@ function buildOption({ curves, model, mode, showYesterday, unit, unitLabel }) {
     animationDuration: 400,
     aria: { enabled: true },
     textStyle: { fontFamily: FONT_FAMILY },
-    grid: { left: 4, right: 12, top: 30, bottom: 4, containLabel: true },
+    grid: { left: 4, right: 0, top: 30, bottom: 4, containLabel: true },
     tooltip: {
       ...tooltipStyle(tokens),
       trigger: 'axis',
@@ -184,7 +197,7 @@ function buildOption({ curves, model, mode, showYesterday, unit, unitLabel }) {
     xAxis: {
       type: 'time',
       min: start,
-      max: start + DAY_MS,
+      max: end,
       interval: 3 * 60 * 60 * 1000,
       axisLine: { lineStyle: { color: tokens.border } },
       axisTick: { show: false },
@@ -196,7 +209,9 @@ function buildOption({ curves, model, mode, showYesterday, unit, unitLabel }) {
       splitNumber: 4,
       // Leave just enough room below zero for storage charging.
       min: (extent) => (extent.min < 0 ? Math.floor(extent.min / (unit === 'wan' ? 100 : 1000)) * (unit === 'wan' ? 100 : 1000) : 0),
-      axisLabel: { color: tokens.muted, fontSize: 12, formatter: (v) => formatNumber(v, 0) },
+      // With charging below zero the axis minimum is an odd number that would
+      // sit right under the 0 label, so that one label is left out.
+      axisLabel: { color: tokens.muted, fontSize: 12, formatter: (v) => formatNumber(v, 0), showMinLabel: !hasNegative },
       splitLine: { lineStyle: { color: tokens.grid } }
     },
     series
@@ -207,14 +222,16 @@ export function TodayCurveCard({ curves, model, theme, now = new Date() }) {
   const { unit, unitLabel } = useUnit();
   const [mode, setMode] = useState('fuel');
   const [showYesterday, setShowYesterday] = useState(true);
+  // Phones start at the latest data; wider screens show the whole day.
+  const [range, setRange] = useState(() => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches ? 'now' : 'day'));
   const today = curves?.today;
   const effectiveMode = mode === 'area' && !curves?.areas ? 'fuel' : mode;
 
   const option = useMemo(
-    () => (today ? buildOption({ curves, model, mode: effectiveMode, showYesterday, unit, unitLabel }) : null),
+    () => (today ? buildOption({ curves, model, mode: effectiveMode, showYesterday, range, unit, unitLabel }) : null),
     // theme forces CSS tokens to be re-read after a switch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [curves, model, effectiveMode, showYesterday, unit, unitLabel, theme]
+    [curves, model, effectiveMode, showYesterday, range, unit, unitLabel, theme]
   );
 
   if (!today) {
@@ -285,14 +302,16 @@ export function TodayCurveCard({ curves, model, theme, now = new Date() }) {
             ]}
           />
           {curves.yesterday && (
-            <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold">
-              <input
-                type="checkbox"
-                checked={showYesterday}
-                onChange={(event) => setShowYesterday(event.target.checked)}
-                className="size-3.5 accent-[var(--accent)]"
-              />
-              昨日對照
+            <label className="group -my-1 inline-flex h-11 cursor-pointer items-center">
+              <span className="flex h-9 items-center gap-2 rounded-full border border-border px-3 text-sm font-semibold transition group-hover:bg-muted">
+                <input
+                  type="checkbox"
+                  checked={showYesterday}
+                  onChange={(event) => setShowYesterday(event.target.checked)}
+                  className="size-4 accent-[var(--accent)]"
+                />
+                昨日對照
+              </span>
             </label>
           )}
         </div>
@@ -310,26 +329,15 @@ export function TodayCurveCard({ curves, model, theme, now = new Date() }) {
       meta={`曲線資料至 ${last.time}（${formatAge(ageMinutes)}）· 台電今日用電曲線`}
       footnote="燃氣、燃煤含民營電廠。儲能充電為負值畫在 0 以下。台電未公布全天預測曲線，因此以預估尖峰負載與時段呈現。"
     >
-      <dl className="mb-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
-        <div className="border-l-2 border-border pl-4">
-          <dt className="text-sm text-muted-foreground">最新總負載 · {last.time}</dt>
-          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(last.loadMw)} <span className="text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
-        </div>
-        <div className="border-l-2 border-border pl-4">
-          <dt className="text-sm text-muted-foreground">今日目前最高 · {peakPoint.time}</dt>
-          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(peakPoint.loadMw)} <span className="text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
-        </div>
-        <div className="border-l-2 border-border pl-4">
-          <dt className="text-sm text-muted-foreground">較昨日同時段</dt>
-          <dd className="num mt-2 text-2xl font-bold tracking-tight">
-            {yesterdaySameTime ? `${last.loadMw >= yesterdaySameTime.loadMw ? '+' : '−'}${fmt(Math.abs(last.loadMw - yesterdaySameTime.loadMw))}` : '--'}
-            {yesterdaySameTime && <span className="text-sm font-semibold text-muted-foreground"> {unitLabel}</span>}
-          </dd>
-        </div>
-        <div className="border-l-2 border-border pl-4">
-          <dt className="text-sm text-muted-foreground">預估尖峰 · {model?.supply?.forecastPeakHourRange || '--'}</dt>
-          <dd className="num mt-2 text-2xl font-bold tracking-tight">{fmt(model?.metrics?.forecastPeakDemandMw)} <span className="text-sm font-semibold text-muted-foreground">{unitLabel}</span></dd>
-        </div>
+      <dl className="mb-6 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
+        <Stat label={`總負載 · ${last.time}`} value={fmt(last.loadMw)} unit={unitLabel} />
+        <Stat label={`最高 · ${peakPoint.time}`} value={fmt(peakPoint.loadMw)} unit={unitLabel} />
+        <Stat
+          label="較昨日同時段"
+          value={yesterdaySameTime ? `${last.loadMw >= yesterdaySameTime.loadMw ? '+' : '−'}${fmt(Math.abs(last.loadMw - yesterdaySameTime.loadMw))}` : '--'}
+          unit={unitLabel}
+        />
+        <Stat label={`預估尖峰 · ${model?.supply?.forecastPeakHourRange || '--'}`} value={fmt(model?.metrics?.forecastPeakDemandMw)} unit={unitLabel} />
       </dl>
 
       {stale && (
@@ -337,6 +345,20 @@ export function TodayCurveCard({ curves, model, theme, now = new Date() }) {
           曲線最後一筆是 {formatAge(ageMinutes)}，不代表目前用電。
         </p>
       )}
+
+      <div className="mb-3 flex flex-col items-start gap-2">
+        <Segmented
+          label="時間範圍"
+          value={range}
+          onChange={setRange}
+          options={[{ value: 'now', label: '今早至現在' }, { value: 'day', label: '全天' }]}
+        />
+        {range === 'now' && (
+          <p className="text-sm text-muted-foreground">
+            顯示到 {clock(axisEnd(dayStart(today.date), new Date(last.at).getTime(), range))}；切換「全天」可看預估尖峰時段。
+          </p>
+        )}
+      </div>
 
       <div className={cn('h-[320px] sm:h-[400px]', stale && 'opacity-70 grayscale')}>
         <DeferredChart
@@ -346,11 +368,11 @@ export function TodayCurveCard({ curves, model, theme, now = new Date() }) {
         />
       </div>
 
-      <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="圖例">
+      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 whitespace-nowrap text-sm text-muted-foreground sm:flex sm:flex-wrap sm:gap-x-6" aria-label="圖例">
         {(legendKeys || [...AREA_KEYS].reverse()).map((key) => (
           <li key={key} className="flex items-center gap-2">
             <span
-              className="size-2.5 rounded-sm"
+              className="size-2.5 shrink-0 rounded-full"
               style={{ background: legendKeys ? fuelColorByKey(key) : AREA_STYLE[key].color }}
               aria-hidden="true"
             />

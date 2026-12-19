@@ -62,7 +62,7 @@ test('data over 24 hours old is still shown, labelled as day-old', async ({ page
   await page.goto('/');
   const hero = page.locator('#status');
   await expect(hero).toContainText('資料時間 5/30 00:10 · 30 小時前');
-  await expect(hero).toContainText('這是 24 小時前的資料');
+  await expect(hero).toContainText('這是 30 小時前的資料');
   await expect(page.getByRole('meter')).toHaveCount(1);
   await expect(page.getByRole('heading', { name: '今日用電曲線' })).toBeVisible();
   await expectNoAxeViolations(page);

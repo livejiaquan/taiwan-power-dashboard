@@ -201,13 +201,14 @@ export function ReserveTrendCard({ curves, model, todayKey, theme, className, bo
       <div className={chartClassName || 'h-[300px] sm:h-[340px]'}>
         <DeferredChart option={option} className="h-full w-full" ariaLabel="每日尖峰備轉容量率長條圖，完整數值請切換為表格檢視。" />
       </div>
-      <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="圖例">
+      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 whitespace-nowrap text-sm text-muted-foreground sm:flex sm:flex-wrap sm:gap-x-6" aria-label="圖例">
         <li className="flex items-center gap-2"><span className="size-2.5 rounded-sm bg-status-g" aria-hidden="true" />實績</li>
         <li className="flex items-center gap-2"><span className="size-2.5 rounded-sm border-[1.5px] border-status-g bg-status-g/30" aria-hidden="true" />今日預估</li>
         <li className="flex items-center gap-2">
           <span className="size-2.5 rounded-sm border-[1.5px] border-status-g bg-[repeating-linear-gradient(135deg,var(--status-g)_0_1.5px,transparent_1.5px_4px)]" aria-hidden="true" />預測
         </li>
-        <li className="flex items-center gap-2"><span className="h-0 w-4 border-t-2 border-dashed border-status-g" aria-hidden="true" />10% 充裕門檻</li>
+        <li className="flex items-center gap-2"><span className="h-0 w-4 shrink-0 border-t-2 border-dashed border-status-g" aria-hidden="true" />10% 充裕門檻</li>
+        <li className="flex items-center gap-2"><span className="h-0 w-4 shrink-0 border-t-2 border-dashed border-status-o" aria-hidden="true" />6% 警戒門檻</li>
       </ul>
     </ChartCard>
   );
