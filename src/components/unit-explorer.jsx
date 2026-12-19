@@ -27,7 +27,7 @@ function FilterChip({ active, onClick, color, children }) {
       aria-pressed={active}
       className={cn(
         'inline-flex h-9 shrink-0 items-center pointer-coarse:h-11 gap-2 rounded-full border px-4 text-sm font-semibold transition',
-        active ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-muted-foreground hover:text-foreground'
+        active ? 'border-transparent bg-muted-strong text-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground'
       )}
     >
       {color && <span className="size-2 rounded-full" style={{ background: color }} aria-hidden="true" />}

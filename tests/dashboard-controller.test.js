@@ -236,7 +236,7 @@ test('data time label merges both feeds and follows the three-tier wording', asy
   assert.match(label('stale', 480).note, /^GitHub 排程延遲，最後成功更新 18:30。本站每 3–4 小時更新一次/);
   assert.equal(label('stale', 480).showOfficialLink, true);
   assert.equal(label('expired', 1800).label, '資料時間 10/22 18:30 · 30 小時前');
-  assert.match(label('expired', 1800).note, /^這是 24 小時前的資料。/);
+  assert.match(label('expired', 1800).note, /^這是 30 小時前的資料。/);
   assert.equal(describeDataTime({ state: 'unavailable', oldestObservedAt: at, ageMinutes: 5 }), null);
 
   assert.equal(formatDataAge(59), '59 分鐘前');

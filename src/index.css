@@ -48,6 +48,8 @@
   --shadow-card: 0 1px 2px rgb(19 32 44 / 0.04);
   --sidebar: #ffffff;
   --panel: #e9ecf0;
+  --muted-strong: #dbe0e6;
+  --renew: #0f766e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -85,7 +87,7 @@
     --status-b-on: #0b0f17;
     --status-off-bg: #94a3b8;
     --status-off-on: #0b0f17;
-    --status-g-text: #4ade80;
+    --status-g-text: #22c55e;
     --status-y-text: #facc15;
     --status-o-text: #fb923c;
     --status-r-text: #f87171;
@@ -93,6 +95,8 @@
     --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.02);
     --sidebar: #12171e;
     --panel: #161d26;
+    --muted-strong: #3a4552;
+    --renew: #2dd4bf;
   }
 }
 
@@ -130,7 +134,7 @@
   --status-b-on: #0b0f17;
   --status-off-bg: #94a3b8;
   --status-off-on: #0b0f17;
-  --status-g-text: #4ade80;
+  --status-g-text: #22c55e;
   --status-y-text: #facc15;
   --status-o-text: #fb923c;
   --status-r-text: #f87171;
@@ -138,6 +142,8 @@
   --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.02);
   --sidebar: #12171e;
   --panel: #161d26;
+  --muted-strong: #3a4552;
+  --renew: #2dd4bf;
 }
 
 /* Design language (see docs/design-notes.md). Three radii encode
@@ -201,6 +207,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-muted-strong: var(--muted-strong);
+  --color-renew: var(--renew);
   --color-subtle-foreground: var(--subtle-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
@@ -274,6 +282,12 @@ svg.lucide {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
   letter-spacing: 0;
+}
+
+@utility card-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 @utility display {

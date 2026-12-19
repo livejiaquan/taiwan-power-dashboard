@@ -51,15 +51,15 @@ function Dashboard() {
         onToggleAutoRefresh={() => setAutoRefresh(!autoRefresh)}
       />
 
-      <main id="main-content" tabIndex={-1} className="px-3 pb-24 pt-3 outline-none lg:pb-12">
+      <main id="main-content" tabIndex={-1} className="px-3 pb-2 pt-3 outline-none lg:pb-12">
         {!trust ? (
           <LoadingState />
         ) : model ? (
           <>
             {/* First screen: a 458px panel of stacked cards beside one large canvas
                 (the reserve-rate trend chart). */}
-            <div className="grid gap-3 lg:grid-cols-[458px_minmax(0,1fr)] lg:items-start">
-              <div className="lg:rounded-panel lg:border lg:border-border lg:bg-panel lg:p-3">
+            <div className="grid gap-x-3 gap-y-8 lg:grid-cols-[458px_minmax(0,1fr)] lg:items-start lg:gap-y-3">
+              <div className="min-w-0 lg:rounded-panel lg:border lg:border-border lg:bg-panel lg:p-3">
                 <StatusHero model={model} freshness={freshness} trust={trust} timeLabel={timeLabel} />
               </div>
               <div className="relative lg:sticky lg:top-3 lg:h-[calc(100vh-24px)]">
@@ -88,7 +88,7 @@ function Dashboard() {
           </>
         ) : (
           <div className="space-y-3">
-            <h1 className="px-1 pt-3 text-base font-medium">台灣現在的電夠不夠？</h1>
+            <h1 className="card-title pt-3">台灣現在的電夠不夠？</h1>
             <UnavailableState onRetry={refresh} loading={loading} />
             <Suspense fallback={null}>
               <AboutSection />

@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 
 import { downloadCsv } from '../lib/csv.js';
 import { cn } from '../lib/utils.js';
+import { pillButton, pillLabel, pillTrack } from './ui/segmented.jsx';
 
 // Every chart ships with the same furniture (NESO/OWID practice): a one-line
 // plain-language summary, its data time, a table view of the exact numbers and
@@ -34,24 +35,18 @@ export function ChartCard({
       <TabsPrimitive.Root value={view} onValueChange={setView} className={cn('flex h-full flex-col', bodyClassName)}>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="max-w-2xl">
-            <h2 id={headingId} className="text-base font-medium">{title}</h2>
+            <h2 id={headingId} className="card-title">{title}</h2>
             {summary && <p className="mt-1 text-pretty text-sm text-muted-foreground">{summary}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {controls}
             {table && (
-              <TabsPrimitive.List aria-label={`${title}檢視方式`} className="inline-flex rounded-full border border-border bg-panel p-1">
-                <TabsPrimitive.Trigger
-                  value="chart"
-                  className="inline-flex h-8 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground pointer-coarse:h-11 data-[state=active]:bg-muted data-[state=active]:text-foreground"
-                >
-                  <BarChart3 className="size-5" aria-hidden="true" />圖表
+              <TabsPrimitive.List aria-label={`${title}檢視方式`} className={pillTrack}>
+                <TabsPrimitive.Trigger value="chart" className={pillButton}>
+                  <span className={pillLabel}><BarChart3 className="size-5" aria-hidden="true" />圖表</span>
                 </TabsPrimitive.Trigger>
-                <TabsPrimitive.Trigger
-                  value="table"
-                  className="inline-flex h-8 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground pointer-coarse:h-11 data-[state=active]:bg-muted data-[state=active]:text-foreground"
-                >
-                  <Table2 className="size-5" aria-hidden="true" />表格
+                <TabsPrimitive.Trigger value="table" className={pillButton}>
+                  <span className={pillLabel}><Table2 className="size-5" aria-hidden="true" />表格</span>
                 </TabsPrimitive.Trigger>
               </TabsPrimitive.List>
             )}
@@ -59,10 +54,12 @@ export function ChartCard({
               <button
                 type="button"
                 onClick={() => downloadCsv(csv.filename, csv.header, csv.rows)}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-panel px-4 text-sm font-medium hover:bg-muted pointer-coarse:h-11"
+                className="group -my-1 inline-flex h-11 items-center"
               >
-                <Download className="size-5" aria-hidden="true" />
-                CSV<span className="sr-only">下載{title}資料</span>
+                <span className="flex h-9 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold transition group-hover:bg-muted">
+                  <Download className="size-5" aria-hidden="true" />
+                  CSV<span className="sr-only">下載{title}資料</span>
+                </span>
               </button>
             )}
           </div>
@@ -77,9 +74,9 @@ export function ChartCard({
           </TabsPrimitive.Content>
         )}
         {(meta || footnote) && (
-          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-border pt-3 text-sm text-muted-foreground">
+          <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3 text-sm text-muted-foreground">
             {footnote && <p className="max-w-3xl">{footnote}</p>}
-            {meta && <p className="num ml-auto">{meta}</p>}
+            {meta && <p className="num">{meta}</p>}
           </div>
         )}
       </TabsPrimitive.Root>

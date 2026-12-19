@@ -157,16 +157,43 @@ export function FuelBreakdown({ model, theme }) {
           )}
         </div>
 
-        <div className="-mx-4 overflow-x-auto sm:mx-0" role="region" aria-label="燃料別發電明細（可捲動表格）" tabIndex={0}>
+        <div className="min-w-0">
+          {/* Phones get stacked rows (nothing scrolls sideways); the table starts at sm. */}
+          <ul className="divide-y divide-border sm:hidden" aria-label="燃料別發電明細">
+            {ordered.map((category) => {
+              const negative = category.netGenerationMw < 0;
+              const share = negative ? 0 : Math.min(100, Math.max(0, category.sharePercent));
+              return (
+                <li key={category.key} className="py-3 first:pt-0">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="flex min-w-0 items-center gap-2 font-semibold">
+                      <span className="size-2.5 shrink-0 rounded-full" style={{ background: fuelColor(category) }} aria-hidden="true" />
+                      {category.labelZh}
+                    </span>
+                    <span className={cn('num shrink-0 font-bold', negative && 'text-muted-foreground')}>{power(category.netGenerationMw)}</span>
+                  </div>
+                  <div className="mt-1 flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
+                    <span className="num min-w-0">裝置 {power(category.capacityMw)} · 運轉 {category.activeUnitCount}/{category.unitCount}</span>
+                    <span className="num shrink-0">{negative ? '—' : formatPercent(category.sharePercent)}</span>
+                  </div>
+                  <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
+                    <span className="block h-full rounded-full" style={{ width: `${share}%`, background: fuelColor(category) }} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="hidden overflow-x-auto sm:block" role="region" aria-label="燃料別發電明細（可捲動表格）" tabIndex={0}>
           <table className="w-full min-w-[520px] text-sm">
             <caption className="sr-only">燃料別發電明細</caption>
             <thead>
               <tr className="border-b border-border text-left text-sm text-muted-foreground">
-                <th scope="col" className="py-2 pl-4 pr-3 font-semibold sm:pl-0">燃料別</th>
+                <th scope="col" className="py-2 pr-3 font-semibold">燃料別</th>
                 <th scope="col" className="px-2 py-2 text-right font-semibold">淨發電</th>
                 <th scope="col" className="px-2 py-2 text-right font-semibold">占比</th>
                 <th scope="col" className="px-2 py-2 text-right font-semibold">裝置容量</th>
-                <th scope="col" className="py-2 pl-3 pr-4 text-right font-semibold sm:pr-0">運轉機組</th>
+                <th scope="col" className="py-2 pl-3 text-right font-semibold">運轉機組</th>
               </tr>
             </thead>
             <tbody>
@@ -174,9 +201,9 @@ export function FuelBreakdown({ model, theme }) {
                 const negative = category.netGenerationMw < 0;
                 return (
                   <tr key={category.key} className="border-b border-border/60 last:border-0">
-                    <th scope="row" className="py-4 pl-4 pr-3 text-left font-semibold sm:pl-0">
+                    <th scope="row" className="py-4 pr-3 text-left font-semibold">
                       <span className="flex items-center gap-2">
-                        <span className="size-2.5 shrink-0 rounded-sm" style={{ background: fuelColor(category) }} aria-hidden="true" />
+                        <span className="size-2.5 shrink-0 rounded-full" style={{ background: fuelColor(category) }} aria-hidden="true" />
                         {category.labelZh}
                       </span>
                     </th>
@@ -187,7 +214,7 @@ export function FuelBreakdown({ model, theme }) {
                       {negative ? '—' : formatPercent(category.sharePercent)}
                     </td>
                     <td className="num px-2 py-4 text-right text-muted-foreground">{power(category.capacityMw)}</td>
-                    <td className="num py-4 pl-3 pr-4 text-right text-muted-foreground sm:pr-0">
+                    <td className="num py-4 pl-3 text-right text-muted-foreground">
                       {category.activeUnitCount}/{category.unitCount}
                     </td>
                   </tr>
@@ -195,7 +222,8 @@ export function FuelBreakdown({ model, theme }) {
               })}
             </tbody>
           </table>
-          <p className="mt-4 px-4 text-base text-muted-foreground sm:px-0">
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">
             儲能充電負載為負值，表示電池正在充電吸收電力，不計入占比。部分機組未公布裝置容量，容量合計僅含已知值。
           </p>
         </div>

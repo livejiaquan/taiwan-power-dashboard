@@ -56,14 +56,12 @@ export function ConstrainedUnits({ model }) {
                         {unit.note}
                       </span>
                     </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-track">
-                        <span className="block h-full rounded-full bg-foreground/60" style={{ width: `${percent}%` }} />
-                      </span>
-                      <span className="num whitespace-nowrap text-sm text-muted-foreground">
-                        {power(unit.netGenerationMw)} / {power(unit.capacityMw)}
-                      </span>
-                    </div>
+                    <p className="num mt-2 text-sm text-muted-foreground">
+                      {power(unit.netGenerationMw)} / {power(unit.capacityMw)}
+                    </p>
+                    <span className="mt-1 block h-1.5 w-full overflow-hidden rounded-full bg-track" aria-hidden="true">
+                      <span className="block h-full rounded-full bg-foreground/60" style={{ width: `${percent}%` }} />
+                    </span>
                   </li>
                 );
               })}

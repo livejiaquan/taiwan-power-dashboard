@@ -14,7 +14,7 @@ export function CardHeader({ className, ...props }) {
 }
 
 export function CardTitle({ className, as: Tag = 'h2', ...props }) {
-  return <Tag className={cn('text-base font-medium text-foreground', className)} {...props} />;
+  return <Tag className={cn('card-title text-foreground', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }) {

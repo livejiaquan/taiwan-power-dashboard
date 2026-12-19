@@ -1,4 +1,4 @@
-import { ChevronDown, ExternalLink } from 'lucide-react';
+import { ExternalLink, Info } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { describeDataTime, formatClockTime, formatDataAge } from '../../js/dashboard-presenter.js';
@@ -47,44 +47,45 @@ function Note({ text }) {
 // and the official link. Both feeds collapse into one label keyed to the
 // older one; the per-feed times live behind 資料說明. It is a live region so the
 // label re-ages audibly.
-export function DataTime({ freshness, trust }) {
+export function DataTime({ freshness, trust, title }) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   const time = describeDataTime(freshness);
-  if (!time) return null;
+  if (!time) return title;
   const amber = time.tone === 'amber';
 
   return (
-    <div aria-live="polite" className="mt-2">
-      <div className="flex flex-wrap items-center gap-x-3">
-        <p
-          className={cn(
-            'num inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-sm font-semibold',
-            amber ? 'bg-status-y/15 text-status-y-text ring-1 ring-inset ring-status-y/40' : 'bg-muted text-muted-foreground'
-          )}
-        >
-          <span
-            className={cn('size-2 shrink-0 rounded-full', amber ? 'bg-status-y' : 'bg-status-g')}
-            aria-hidden="true"
-          />
-          <span className="sr-only">{time.tierLabel}，</span>
-          {time.label}
-        </p>
+    <div>
+      <div className="flex items-center justify-between gap-2">
+        {title}
+        {/* Icon button on the title row: 44px to tap, 24px to look at. */}
         <button
           type="button"
           aria-expanded={open}
           aria-controls={detailsId}
+          aria-label="資料時間說明"
+          title="資料時間說明"
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+          className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground"
         >
-          資料說明
-          <ChevronDown className={cn('size-5 transition', open && 'rotate-180')} aria-hidden="true" />
+          <Info className={cn('size-5', open && 'text-foreground')} aria-hidden="true" />
         </button>
       </div>
 
+      {/* Plain text, not a pill: only things you can tap get a fill. The dot is
+          neutral so it is never mistaken for the green supply light. */}
+      <p
+        aria-live="polite"
+        className={cn('num flex items-center gap-2 text-sm font-medium', amber ? 'text-status-y-text' : 'text-muted-foreground')}
+      >
+        <span className={cn('size-2 shrink-0 rounded-full', amber ? 'bg-status-y' : 'bg-muted-foreground')} aria-hidden="true" />
+        <span className="sr-only">{time.tierLabel}，</span>
+        {time.label}
+      </p>
+
       {time.note && <Note text={time.note} />}
 
-      <div id={detailsId} hidden={!open} className="mt-2 max-w-xl rounded-control bg-muted px-4 py-3 text-sm">
+      <div id={detailsId} hidden={!open} className="mt-3 max-w-xl rounded-control bg-muted px-4 py-3 text-sm">
         <dl className="flex flex-wrap gap-x-6 gap-y-1">
           <SourceTime label="供需資料" source={trust.sources.supply} />
           <SourceTime label="機組資料" source={trust.sources.generation} />

@@ -11,13 +11,14 @@ import { UnitExplorer } from './unit-explorer.jsx';
 // screen's bundle stays small and this code loads while the status paints.
 export default function BelowFold({ curvesForToday, model, theme }) {
   return (
-    <div className="mt-3 space-y-3 lg:mt-4 lg:space-y-4">
+    <div className="mt-3 flex flex-col gap-3 lg:mt-4 lg:gap-4">
       <TodayCurveCard curves={curvesForToday} model={model} theme={theme} />
       <FuelBreakdown model={model} theme={theme} />
       <Section
         id="units"
         title="機組"
         summary="台電公布的每一部機組即時淨發電量，以及目前檢修或運轉受限的大型機組。"
+        className="mt-5 lg:mt-0"
       >
         <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
           <div className="min-w-0 xl:col-span-8">
@@ -28,7 +29,9 @@ export default function BelowFold({ curvesForToday, model, theme }) {
           </div>
         </div>
       </Section>
-      <AboutSection />
+      <div className="mt-5 lg:mt-0">
+        <AboutSection />
+      </div>
     </div>
   );
 }
