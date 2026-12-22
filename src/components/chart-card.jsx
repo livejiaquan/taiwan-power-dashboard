@@ -1,6 +1,6 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { BarChart3, Download, Table2 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { downloadCsv } from '../lib/csv.js';
 import { cn } from '../lib/utils.js';
@@ -85,52 +85,83 @@ export function ChartCard({
 }
 
 export function DataTable({ caption, columns, rows, maxHeight = 420 }) {
+  const scroller = useRef(null);
+  // Which edges still hide columns: drives the fade hint at the right edge and
+  // the divider that appears under the frozen first column once it overlaps.
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const left = el.scrollLeft > 1;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+  useEffect(() => {
+    measure();
+    const el = scroller.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [measure, rows, columns]);
+
+  const frozen = 'sticky left-0 z-[1] bg-card';
   return (
-    <div className="max-w-full overflow-auto" style={{ maxHeight }} role="region" aria-label={`${caption}（可捲動表格）`} tabIndex={0}>
-      <table className="w-full min-w-[480px] text-sm">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="sticky top-0 bg-card">
-          <tr className="border-b border-border text-sm text-muted-foreground">
-            {columns.map((column, index) => (
-              <th
-                key={column.key}
-                scope="col"
-                className={cn(
-                  'whitespace-nowrap px-3 py-3 font-semibold',
-                  column.numeric ? 'text-right' : 'text-left',
-                  index === 0 && 'pl-0',
-                  index === columns.length - 1 && 'pr-0'
-                )}
-              >
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, rowIndex) => (
-            <tr key={rowIndex} className="border-b border-border/60 last:border-0">
-              {columns.map((column, index) => {
-                const Cell = index === 0 ? 'th' : 'td';
-                return (
-                  <Cell
-                    key={column.key}
-                    scope={index === 0 ? 'row' : undefined}
-                    className={cn(
-                      'whitespace-nowrap px-3 py-3',
-                      column.numeric ? 'num text-right' : 'text-left',
-                      index === 0 && 'pl-0 font-semibold',
-                      index === columns.length - 1 && 'pr-0'
-                    )}
-                  >
-                    {row[column.key]}
-                  </Cell>
-                );
-              })}
+    <div className="relative">
+      <div ref={scroller} onScroll={measure} className="max-w-full overflow-auto" style={{ maxHeight }} role="region" aria-label={`${caption}（可捲動表格）`} tabIndex={0}>
+        <table className="w-full min-w-[480px] text-sm">
+          <caption className="sr-only">{caption}</caption>
+          <thead className="sticky top-0 z-[2] bg-card">
+            <tr className="border-b border-border text-sm text-muted-foreground">
+              {columns.map((column, index) => (
+                <th
+                  key={column.key}
+                  scope="col"
+                  className={cn(
+                    'whitespace-nowrap px-3 py-3 font-semibold',
+                    column.numeric ? 'text-right' : 'text-left',
+                    index === 0 && cn('pl-0 pr-3', frozen, 'z-[3]', edges.left && 'shadow-[1px_0_0_var(--border),6px_0_6px_-6px_rgb(0_0_0/0.45)]'),
+                    index === columns.length - 1 && 'pr-0'
+                  )}
+                >
+                  {column.label}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row, rowIndex) => (
+              <tr key={rowIndex} className="border-b border-border/60 last:border-0">
+                {columns.map((column, index) => {
+                  const Cell = index === 0 ? 'th' : 'td';
+                  return (
+                    <Cell
+                      key={column.key}
+                      scope={index === 0 ? 'row' : undefined}
+                      className={cn(
+                        'whitespace-nowrap px-3 py-3',
+                        column.numeric ? 'num text-right' : 'text-left',
+                        index === 0 && cn('pl-0 font-semibold text-left', frozen, edges.left && 'shadow-[1px_0_0_var(--border),6px_0_6px_-6px_rgb(0_0_0/0.45)]'),
+                        index === columns.length - 1 && 'pr-0'
+                      )}
+                    >
+                      {row[column.key]}
+                    </Cell>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-card to-transparent transition-opacity',
+          edges.right ? 'opacity-100' : 'opacity-0'
+        )}
+      />
     </div>
   );
 }

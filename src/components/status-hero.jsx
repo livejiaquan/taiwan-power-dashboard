@@ -17,20 +17,22 @@ function Card({ className, children, ...props }) {
   );
 }
 
-// Three tiles in a row: the official light as a solid colour square, then
-// utilisation and renewable share as ring gauges.
-function LampTile({ level, snapshot }) {
-  const Icon = level?.icon;
-  const key = snapshot || !level ? 'off' : level.token;
+// Three tiles in a row, all 76px wide with the label underneath: reserve
+// capacity as a figure, then utilisation and renewable share as ring gauges.
+// The light itself is already stated above the big number and in the lamp card.
+function ReserveTile({ level, snapshot, valueText, unit }) {
+  const key = snapshot || !level ? null : level.token;
+  const missing = valueText === '--';
   return (
     <div className="flex flex-col items-center gap-2">
       <span
-        className="grid size-[76px] place-items-center rounded-panel"
-        style={{ background: `var(--status-${key}-bg)`, color: `var(--status-${key}-on)` }}
+        className="grid size-[76px] place-content-center rounded-panel border-2 text-center leading-tight"
+        style={{ borderColor: key ? `var(--status-${key}-bg)` : 'var(--track)' }}
       >
-        {Icon && <Icon className="size-6" aria-hidden="true" />}
+        <span className="num text-base font-semibold">{valueText}</span>
+        {!missing && <span className="text-xs font-semibold text-muted-foreground">{unit}</span>}
       </span>
-      <span className="text-sm font-semibold text-muted-foreground">{level ? level.name : '燈號'}</span>
+      <span className="text-sm font-semibold text-muted-foreground">備轉容量</span>
     </div>
   );
 }
@@ -133,7 +135,7 @@ export function StatusHero({ model, freshness, trust, timeLabel }) {
         <p className="mt-2 text-pretty text-sm text-muted-foreground">今日尖峰預估備轉容量率，{status.summary}。</p>
 
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <LampTile level={level} snapshot={snapshot} />
+          <ReserveTile level={level} snapshot={snapshot} valueText={powerValue(metrics.forecastReserveCapacityMw)} unit={unitLabel} />
           <RingTile value={metrics.currentUtilizationPercent} label="使用率" color="var(--accent)" />
           <RingTile value={metrics.renewableSharePercent} label="再生能源" color="var(--renew)" />
         </div>

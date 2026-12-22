@@ -21,6 +21,7 @@ test('live data shows the official light, curves and passes axe', async ({ page 
 
   await expect(page.locator('#status')).toContainText(/資料時間 00:10 · [56] 分鐘前/);
   await expect(page.getByText('綠燈 · 供電充裕')).toBeVisible();
+  await expect(page.locator('#status').getByText('備轉容量', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('meter', { name: '今日尖峰預估備轉容量率' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '今日用電曲線' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '備轉容量率：近期實績與未來一週' })).toBeVisible();
