@@ -107,8 +107,15 @@ export function DataTable({ caption, columns, rows, maxHeight = 420 }) {
   }, [measure, rows, columns]);
 
   const frozen = 'sticky left-0 z-[1] bg-card';
+  // Borders on sticky cells do not travel with them in a collapsed table, so the
+  // divider is a pseudo-element pinned to the cell's right edge; once scrolled it
+  // also casts a soft shadow over the columns sliding underneath.
+  const edgeLine = cn(
+    "after:pointer-events-none after:absolute after:-inset-y-px after:right-0 after:w-px after:bg-[var(--frozen-line)] after:content-['']",
+    edges.left && 'after:shadow-[6px_0_6px_-6px_rgb(0_0_0/0.45)]'
+  );
   return (
-    <div className="relative">
+    <div className="relative [--frozen-line:color-mix(in_oklab,var(--foreground)_28%,var(--card))]">
       <div ref={scroller} onScroll={measure} className="max-w-full overflow-auto" style={{ maxHeight }} role="region" aria-label={`${caption}（可捲動表格）`} tabIndex={0}>
         <table className="w-full min-w-[480px] text-sm">
           <caption className="sr-only">{caption}</caption>
@@ -121,7 +128,7 @@ export function DataTable({ caption, columns, rows, maxHeight = 420 }) {
                   className={cn(
                     'whitespace-nowrap px-3 py-3 font-semibold',
                     column.numeric ? 'text-right' : 'text-left',
-                    index === 0 && cn('pl-0 pr-3', frozen, 'z-[3]', edges.left && 'shadow-[1px_0_0_var(--border),6px_0_6px_-6px_rgb(0_0_0/0.45)]'),
+                    index === 0 && cn('pl-0 pr-3', frozen, 'z-[3]', edgeLine),
                     index === columns.length - 1 && 'pr-0'
                   )}
                 >
@@ -142,7 +149,7 @@ export function DataTable({ caption, columns, rows, maxHeight = 420 }) {
                       className={cn(
                         'whitespace-nowrap px-3 py-3',
                         column.numeric ? 'num text-right' : 'text-left',
-                        index === 0 && cn('pl-0 font-semibold text-left', frozen, edges.left && 'shadow-[1px_0_0_var(--border),6px_0_6px_-6px_rgb(0_0_0/0.45)]'),
+                        index === 0 && cn('pl-0 font-semibold text-left', frozen, edgeLine),
                         index === columns.length - 1 && 'pr-0'
                       )}
                     >
