@@ -47,7 +47,7 @@ const FAQ = [
       <>
         <p>台電約每 10 分鐘更新一次資料，但本站透過 GitHub Actions 排程抓取，實際大約每 3–4 小時才更新一次。本站一律以台電資料本身的時間（兩份來源取較舊的一份）在你的瀏覽器裡計算資料有多舊：</p>
         <ul className="list-disc space-y-1 pl-5">
-          <li><strong className="text-foreground">即時</strong>：90 分鐘內，資料時間旁是綠點。</li>
+          <li><strong className="text-foreground">即時</strong>：90 分鐘內，資料時間旁是灰色小圓點（與供電燈號的綠色無關）。</li>
           <li><strong className="text-foreground">稍舊</strong>：90 分鐘到 6 小時，資料時間改為琥珀色，數字與燈號照常呈現。</li>
           <li><strong className="text-foreground">過舊</strong>：6 到 24 小時，另外說明最後成功更新的時間並附台電官網連結；燈號與數字改為中性色，但仍保留。</li>
           <li><strong className="text-foreground">超過 24 小時</strong>：仍顯示最後一筆官方資料，並標明是一天以前的數字。</li>
@@ -87,8 +87,8 @@ const DATASETS = [
 export function AboutSection() {
   return (
     <section id="about" aria-labelledby="about-title" className="grid scroll-mt-24 gap-6 lg:grid-cols-12 lg:gap-8">
-      <Card className="p-4 sm:p-5 lg:col-span-7">
-        <h2 id="about-title" className="text-xl font-bold tracking-tight">名詞與資料說明</h2>
+      <Card className="p-4 lg:col-span-7">
+        <h2 id="about-title" className="card-title">名詞與資料說明</h2>
         <Accordion.Root type="multiple" className="mt-3 divide-y divide-border">
           {FAQ.map((item) => (
             <Accordion.Item key={item.id} value={item.id}>
@@ -106,10 +106,10 @@ export function AboutSection() {
         </Accordion.Root>
       </Card>
 
-      <Card className="p-4 sm:p-5 lg:col-span-5">
-        <h2 className="text-xl font-bold tracking-tight">資料來源與下載</h2>
+      <Card className="p-4 lg:col-span-5">
+        <h2 className="card-title">資料來源與下載</h2>
         <p className="mt-2 text-base text-muted-foreground">
-          資料提供：台灣電力股份有限公司，依政府資料開放授權條款第 1 版使用。即時資料為速報，台電可能事後修正，正式數據請以台電公告為準。
+          即時資料為速報，台電可能事後修正，正式數據請以台電公告為準。
         </p>
         <ul className="mt-6 divide-y divide-border text-sm">
           {DATASETS.map(([name, url, cadence]) => (
@@ -119,7 +119,7 @@ export function AboutSection() {
                 <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
                 <span className="sr-only">（另開新視窗）</span>
               </a>
-              <span className="shrink-0 text-xs text-muted-foreground">{cadence}</span>
+              <span className="shrink-0 text-sm text-muted-foreground">{cadence}</span>
             </li>
           ))}
         </ul>

@@ -340,7 +340,7 @@ test('official G/Y/O/R/B indicators take priority over locally derived rate sema
 
   const capacityAlert = getReserveGuide(12, 900, 'R');
   assert.equal(capacityAlert.level, 'alert');
-  assert.equal(capacityAlert.summary, '備轉容量 900 MW，台電燈號為 R');
+  assert.equal(capacityAlert.summary, '備轉容量 900 MW，台電燈號為紅燈');
 
   const fifteenPercent = getReserveGuide(15, 2000, 'G');
   assert.equal(fifteenPercent.distanceFromStableLinePercent, 5);
